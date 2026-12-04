@@ -1,0 +1,13 @@
+# Resultados brutos de OpenFOAM y artefactos de build (no se versionan)
+runs/
+out/
+graphify-out/
+__pycache__/
+.venv/
+*.pyc
+log.*
+*.log
+
+# Verificación visual y parches de un solo uso (no son del repo)
+frames/
+tmp_*.py

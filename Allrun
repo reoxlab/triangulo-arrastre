@@ -1,0 +1,125 @@
+#!/bin/bash
+# Triángulo-arrastre Reox Lab: el mismo triángulo equilátero (L = 0,1 m)
+# en 4 orientaciones, mismas condiciones (U = 10 m/s, Re ~ 6,6e4),
+# OpenFOAM 13 (solver incompressibleFluid, k-omega SST) en Magi.
+#
+#   ./Allrun [orientacion|all|gruesa] [nProcs]   (por defecto: all, 2 procesos)
+#
+# Por orientación: genera el caso (scripts Python), malla de fondo +
+# surfaceFeatures + snappyHexMesh, convierte delante/detrás a empty,
+# resuelve SIMPLE en paralelo (1200 iteraciones) y reconstruye los
+# tiempos. «gruesa» genera y resuelve solo la malla gruesa de
+# base-frente para la sensibilidad de malla. Al final extrae Cd/F,
+# muestrea los campos, traza las líneas de corriente y renderiza el
+# vídeo con música.
+#
+# Carga: Magi comparte máquina con la etapa F de la escudería y el CFD
+# de ventilador-dentro-fuera; todo corre con nice 19 y 2 procesos como
+# máximo, sin estorbarlos.
+#
+# El crédito «Simulado con OpenFOAM» va en el vídeo y en la
+# documentación, no solo aquí.
+cd "${0%/*}" || exit 1
+# La bashrc de OF13 se carga ANTES de set -euo pipefail: su detección
+# de ParaView usa tuberías con 'head -n 1' que mueren por SIGPIPE, y
+# con pipefail + errexit eso mataba el script (rc=141). También
+# referencia ZSH_NAME sin proteger (muere con set -u).
+# HWLOC_COMPONENTS=-gl es el quirk de MPI en shells no interactivos.
+export HWLOC_COMPONENTS=-gl
+source /opt/openfoam13/etc/bashrc
+set -euo pipefail
+command -v foamRun > /dev/null || { echo "falta OpenFOAM 13 (/opt/openfoam13)" >&2; exit 1; }
+
+PY=/home/rixuko/venvs/wifi-es-luz/bin/python
+ORIENTACIONES="punta-arriba base-frente punta-abajo vertice-frente"
+run="${1:-all}"
+nproc="${2:-2}"
+case "$run" in
+  all) lista="$ORIENTACIONES" ; modo=fina ;;
+  gruesa) lista="base-frente" ; modo=gruesa ;;
+  punta-arriba|base-frente|punta-abajo|vertice-frente) lista="$run" ; modo=fina ;;
+  *) echo "uso: $0 [orientacion|all|gruesa] [nProcs]" >&2; exit 2 ;;
+esac
+
+# Genera (o regenera) los diccionarios de los casos pedidos.
+if [ "$modo" = gruesa ]; then
+  nice -n 19 $PY openfoam/generar_casos.py --nivel gruesa --solo base-frente > log.generar-gruesa 2>&1 \
+    || { echo "generar_casos (gruesa) falló, ver log.generar-gruesa" >&2; exit 1; }
+else
+  nice -n 19 $PY openfoam/generar_casos.py > log.generar 2>&1 \
+    || { echo "generar_casos falló, ver log.generar" >&2; exit 1; }
+fi
+
+carpeta_de() {
+  if [ "$modo" = gruesa ]; then echo "gruesa-$1"; else echo "$1"; fi
+}
+
+mallar_uno() {
+  local clave="$1" carpeta
+  carpeta="$(carpeta_de "$clave")"
+  local caso="runs/$carpeta"
+  if [ ! -f "$caso/constant/polyMesh/boundary" ]; then
+    (cd "$caso" && nice -n 19 blockMesh > log.blockMesh 2>&1) \
+      || { echo "$carpeta: blockMesh falló, ver $caso/log.blockMesh" >&2; exit 1; }
+    (cd "$caso" && nice -n 19 surfaceFeatures > log.surfaceFeatures 2>&1) \
+      || { echo "$carpeta: surfaceFeatures falló" >&2; exit 1; }
+    (cd "$caso" && nice -n 19 snappyHexMesh -overwrite > log.snappyHexMesh 2>&1) \
+      || { echo "$carpeta: snappyHexMesh falló, ver $caso/log.snappyHexMesh" >&2; exit 1; }
+    nice -n 19 $PY scripts/a_empty.py "$caso" > /dev/null \
+      || { echo "$carpeta: a_empty falló" >&2; exit 1; }
+    (cd "$caso" && nice -n 19 checkMesh > log.checkMesh 2>&1) \
+      || { echo "$carpeta: checkMesh falló, ver $caso/log.checkMesh" >&2; exit 1; }
+    grep -E "cells:|Mesh non-orthogonality|Max skewness|Failed" "$caso/log.checkMesh"
+  fi
+  echo "malla lista: $caso"
+}
+
+resolver_uno() {
+  local clave="$1" carpeta
+  carpeta="$(carpeta_de "$clave")"
+  local caso="runs/$carpeta"
+  nice -n 19 $PY scripts/ver_campo.py "$caso" | tee "$caso/log.campo-inicial"
+  cat > "$caso/system/decomposeParDict" <<EOF
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
+}
+numberOfSubdomains $nproc;
+method          scotch;
+EOF
+  if [ ! -d "$caso/processor0" ]; then
+    (cd "$caso" && nice -n 19 decomposePar > log.decomposePar 2>&1) \
+      || { echo "$carpeta: decomposePar falló, ver $caso/log.decomposePar" >&2; exit 1; }
+  fi
+  (cd "$caso" && nice -n 19 mpirun --bind-to none -np "$nproc" foamRun -parallel > log.foamRun 2>&1) \
+    || { echo "$carpeta: foamRun falló, ver $caso/log.foamRun" >&2; exit 1; }
+  (cd "$caso" && nice -n 19 reconstructPar > log.reconstructPar 2>&1) \
+    || { echo "$carpeta: reconstructPar falló, ver $caso/log.reconstructPar" >&2; exit 1; }
+  rm -rf "$caso"/processor*
+  echo "resuelto: $caso"
+}
+
+for clave in $lista; do
+  mallar_uno "$clave"
+  resolver_uno "$clave"
+done
+
+if [ "$modo" = fina ]; then
+  echo "== post-proceso =="
+  nice -n 19 $PY scripts/extraer_fuerzas.py \
+    || { echo "extraer_fuerzas falló" >&2; exit 1; }
+  nice -n 19 $PY scripts/muestrear_campo.py \
+    || { echo "muestrear_campo falló" >&2; exit 1; }
+  nice -n 19 $PY scripts/streamlines.py \
+    || { echo "streamlines falló" >&2; exit 1; }
+  nice -n 19 $PY render/video_pygame.py \
+    || { echo "video_pygame falló" >&2; exit 1; }
+  ffprobe -v error -show_entries format=duration,size \
+    -show_entries stream=width,height,r_frame_rate,codec_name \
+    -of default=noprint_wrappers=1 out/triangulo-arrastre-v010-9x16.mp4
+  md5sum out/triangulo-arrastre-v010-9x16.mp4
+fi
+echo "Allrun terminado: $run (modo $modo)"

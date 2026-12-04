@@ -1,0 +1,7 @@
+Campos muestreados (rejilla x [-0,6, 1,4] m, y [-0,3, 0,3] m,
+paso 0,01 m; rapidez máxima por instante en m/s)
+
+punta-arriba    t=media |U|max = 14.25 m/s, media =  9.03
+base-frente     t=media |U|max = 13.58 m/s, media =  8.60
+punta-abajo     t=media |U|max = 14.25 m/s, media =  9.03
+vertice-frente  t=media |U|max = 13.15 m/s, media =  9.25

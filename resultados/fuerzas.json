@@ -1,0 +1,137 @@
+{
+  "orientaciones": {
+    "punta-arriba": {
+      "orientacion": "punta-arriba",
+      "nombre": "Punta arriba",
+      "A_ref_m2": 0.008660254037844387,
+      "transitorio": false,
+      "tiempo_final": 1200.0,
+      "n_muestras": 200,
+      "ventana": "últimas 200 iteraciones",
+      "convergio": false,
+      "residuo_final_p": 0.00359249,
+      "estela_oscilante": true,
+      "Cl": {
+        "media": -1.6703040805,
+        "desv": 0.4920519352959388,
+        "min": -2.209531,
+        "max": -0.7974188,
+        "n": 200
+      },
+      "Cd": {
+        "media": 1.6910537649999997,
+        "desv": 0.14987738979429074,
+        "min": 1.547284,
+        "max": 1.985668,
+        "n": 200
+      },
+      "F_N": 0.8816263028325027,
+      "F_por_metro_N_m": 8.816263028325025
+    },
+    "base-frente": {
+      "orientacion": "base-frente",
+      "nombre": "Base plana de frente",
+      "A_ref_m2": 0.010000000000000002,
+      "transitorio": false,
+      "tiempo_final": 1200.0,
+      "n_muestras": 200,
+      "ventana": "últimas 200 iteraciones",
+      "convergio": false,
+      "residuo_final_p": 0.00429794,
+      "estela_oscilante": false,
+      "Cl": {
+        "media": -0.076929023875,
+        "desv": 0.6738516597006922,
+        "min": -0.954296,
+        "max": 0.9149845,
+        "n": 200
+      },
+      "Cd": {
+        "media": 1.931716585,
+        "desv": 0.0448972981374467,
+        "min": 1.855536,
+        "max": 2.020756,
+        "n": 200
+      },
+      "F_N": 1.1628933841700002,
+      "F_por_metro_N_m": 11.628933841700002
+    },
+    "punta-abajo": {
+      "orientacion": "punta-abajo",
+      "nombre": "Punta abajo",
+      "A_ref_m2": 0.008660254037844387,
+      "transitorio": false,
+      "tiempo_final": 1200.0,
+      "n_muestras": 200,
+      "ventana": "últimas 200 iteraciones",
+      "convergio": false,
+      "residuo_final_p": 0.00355048,
+      "estela_oscilante": true,
+      "Cl": {
+        "media": 1.6694425375,
+        "desv": 0.4868264261834227,
+        "min": 0.8044394,
+        "max": 2.201696,
+        "n": 200
+      },
+      "Cd": {
+        "media": 1.687149185,
+        "desv": 0.1488505823138451,
+        "min": 1.545855,
+        "max": 1.98112,
+        "n": 200
+      },
+      "F_N": 0.8795906606188953,
+      "F_por_metro_N_m": 8.795906606188954
+    },
+    "vertice-frente": {
+      "orientacion": "vertice-frente",
+      "nombre": "Vértice de frente",
+      "A_ref_m2": 0.010000000000000002,
+      "transitorio": false,
+      "tiempo_final": 1200.0,
+      "n_muestras": 200,
+      "ventana": "últimas 200 iteraciones",
+      "convergio": false,
+      "residuo_final_p": 0.00316781,
+      "estela_oscilante": false,
+      "Cl": {
+        "media": -0.0089071433705,
+        "desv": 0.04788294285052182,
+        "min": -0.07885494,
+        "max": 0.06857733,
+        "n": 200
+      },
+      "Cd": {
+        "media": 1.05832144,
+        "desv": 0.01595023273580671,
+        "min": 1.0345,
+        "max": 1.089833,
+        "n": 200
+      },
+      "F_N": 0.6371095068800001,
+      "F_por_metro_N_m": 6.371095068800001
+    }
+  },
+  "ranking_por_F": [
+    "base-frente",
+    "punta-arriba",
+    "punta-abajo",
+    "vertice-frente"
+  ],
+  "ranking_por_Cd": [
+    "base-frente",
+    "punta-arriba",
+    "punta-abajo",
+    "vertice-frente"
+  ],
+  "sensibilidad_malla": {
+    "orientacion": "base-frente",
+    "Cd_fina": 1.931716585,
+    "Cd_gruesa": 1.977725875,
+    "variacion_Cd_pct": 2.381782625736476,
+    "F_fina_N": 1.1628933841700002,
+    "F_gruesa_N": 1.1905909767500003,
+    "variacion_F_pct": 2.38178262573648
+  }
+}

@@ -1,0 +1,12 @@
+Cd y F (OpenFOAM 13, k-omega SST, U = 10 m/s, Re = 6,6e4,
+losa de 0,1 m de envergadura; F por metro = F / 0,1 m)
+
+orientación        A_ref       Cd  Cd desv    F (N) F/m (N/m) ventana
+punta-arriba     0.00866   1.6911   0.1499   0.8816    8.816 últimas 200 iteraciones (promedio de ventana)
+base-frente      0.01000   1.9317   0.0449   1.1629   11.629 últimas 200 iteraciones (promedio de ventana)
+punta-abajo      0.00866   1.6871   0.1489   0.8796    8.796 últimas 200 iteraciones (promedio de ventana)
+vertice-frente   0.01000   1.0583   0.0160   0.6371    6.371 últimas 200 iteraciones (promedio de ventana)
+
+Ranking por fuerza F (mayor = frena más): base-frente > punta-arriba > punta-abajo > vertice-frente
+Ranking por Cd (no comparable a ciegas: A_ref difiere): base-frente > punta-arriba > punta-abajo > vertice-frente
+Sensibilidad de malla (base-frente): Cd fina 1.9317, gruesa 1.9777 (variación +2.4 %); F fina 1.1629 N, gruesa 1.1906 N (variación +2.4 %)
