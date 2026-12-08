@@ -111,15 +111,18 @@ y de F documentada en `docs/modelo.md` §7 y en
 
 ## Vídeo
 
-`out/triangulo-arrastre-v010-9x16.mp4` — 1080×1920, 30 fps, 49 s, con
-música («Heroic Age» de Kevin MacLeod, CC-BY 3.0, acreditada).
-Estructura: 3 s de título, 30 s de cuatro paneles con líneas de
-corriente animadas, 6 s de zoom comparativo (estela más ancha frente
-a la más estrecha, medidas en el campo a x = 0,3 m), 7 s de tabla y
-ranking y 3 s de tarjeta de suscripción («Ciencia y tecnología sin
-humo», @reoxlab). Cabecera Reox Lab con el crédito «Simulado con
-OpenFOAM», cada panel con su nombre y número, escala de color con
-leyenda (rapidez en m/s) y valores de Cd y F por orientación.
+`out/triangulo-arrastre-9x16-v110.mp4` — 1080×1920, 30 fps, 45,0 s, con
+música («Heroic Age» de Kevin MacLeod, CC-BY 3.0, copia local en
+`assets/heroic-age.mp3`). Estructura según el esqueleto maestro (guía
+de marca §2.3): cabecera fija con `logo-v2.png` y pastilla «Simulado
+con OpenFOAM»; 0–3 s gancho animado desde el fotograma 0 («¿Cuál frena
+más el aire?»); 3–10 s referencia (`U = 10 m/s`, foco en la estela);
+10–20 s cambio de orientación con mismo encuadre, escala `0–15 m/s` y
+perfil de rapidez en `x = 0,3 m`; 20–24 s núcleo técnico (malla
+snappyHexMesh de 147.696 celdas y líneas reales del caso OpenFOAM);
+24–36 s contraste de las 4 orientaciones; 36–42 s veredicto con la
+tabla medida; 42–45 s tarjeta final única en fondo vino (`#80001E`,
+«¡Suscríbete!», «Ciencia y tecnología sin humo», `@reoxlab`).
 
 ## Reproducir
 
@@ -129,8 +132,8 @@ leyenda (rapidez en m/s) y valores de Cd y F por orientación.
 ./Allrun punta-arriba 2   # una orientación, 2 procesos
 ```
 
-Tests: `python -m pytest tests/ -q` (48 tests: geometría, malla,
-post-proceso y vídeo).
+Tests: `/home/rixuko/venvs/reoxlab-render/bin/python -m pytest tests/ -q`
+(51 tests: geometría, malla, post-proceso y vídeo).
 
 ## Referencia
 

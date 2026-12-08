@@ -1,4 +1,4 @@
-"""Tests del render (render/video_pygame.py): escalas y anchos de estela."""
+"""Tests del render v1.1.0 (render/video_pygame.py): esqueleto maestro 45 s."""
 
 import os
 import sys
@@ -7,16 +7,34 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "render"))
-from video_pygame import (ANCHO, ALTO, CLAVES, COLUMNAS_TABLA, DURACION,
-                          NOMBRES, T_PANELES, T_TABLA, T_TITULO, T_ZOOM,
-                          V_MAX, ancho_estela, color_rapidez, coma_decimal,
-                          texto)
+from video_pygame import (ALTO, ANCHO, CARBON, CLAVES, COLUMNAS_TABLA,  # noqa: E402
+                          DURACION, FPS, LOGO, MUSICA, NOMBRES,
+                          SALIDA_DEFECTO, SEGMENTOS, T_CAMBIO, T_CONTRASTE,
+                          T_GANCHO, T_NUCLEO, T_REFERENCIA, T_VEREDICTO,
+                          VINO, V_MAX, ancho_estela, ancho_texto, cargar,
+                          color_rapidez, coma_decimal, crear_cabecera_fija,
+                          dibujar_fotograma, preparar_datos)
 
 
-def test_duracion_y_segmentos_suman_49():
-    """El vídeo dura 49 s: 3 título + 30 paneles + 6 zoom + 7 tabla + 3 suscripción."""
-    assert DURACION == 49
-    assert T_TITULO + T_PANELES + T_ZOOM + T_TABLA + 3 == DURACION
+def test_duracion_y_esqueleto_maestro_45_s():
+    """El vídeo dura 45,0 s exactos (1080x1920 a 30 fps) según el esqueleto."""
+    assert DURACION == 45
+    assert ANCHO == 1080 and ALTO == 1920
+    assert FPS == 30
+    assert SEGMENTOS == (3, 7, 10, 4, 12, 6, 3)
+    assert sum(SEGMENTOS) == DURACION
+    assert (T_GANCHO, T_REFERENCIA, T_CAMBIO, T_NUCLEO,
+            T_CONTRASTE, T_VEREDICTO) == (3.0, 10.0, 20.0, 24.0, 36.0, 42.0)
+
+
+def test_recursos_locales_musica_logo_y_salida():
+    """Usa música CC0 y logo v2 propios del repositorio, sin rutas ajenas."""
+    assert MUSICA.is_file()
+    assert MUSICA.name == "heroic-age.mp3"
+    assert "volumen-cilindricas" not in str(MUSICA)
+    assert LOGO.is_file()
+    assert LOGO.name == "logo-v2.png"
+    assert SALIDA_DEFECTO.name == "triangulo-arrastre-9x16-v110.mp4"
 
 
 def test_coma_decimal_espanola():
@@ -68,29 +86,67 @@ def test_cuatro_claves_en_orden():
 
 
 def test_tabla_columnas_sin_solapamiento():
-    """Las columnas de la tabla no se solapan (regresión 2026-12-04).
-
-    El nombre «Base plana de frente» en negrita a 44 pt mide 442 px
-    desde x=150 y se comía la columna A_ref (antes en x=430): en el
-    vídeo se leía el nombre encima de «0,01000». Se mide con la
-    fuente real en negrita, como la dibuja texto().
-    """
+    """Las columnas de la tabla no se solapan con la tipografía real."""
     import pygame
 
     os.environ["SDL_VIDEODRIVER"] = "dummy"
     pygame.font.init()
-    lienzo = pygame.Surface((ANCHO, ALTO))
     fuentes = {}
     col = COLUMNAS_TABLA
-    ancho_nombre = max(texto(lienzo, fuentes, n, 0, 0, 44)
-                       for n in NOMBRES.values())
-    assert col["nombre"] + ancho_nombre < col["a_ref"]
-    ancho_aref = max(texto(lienzo, fuentes, s, 0, 0, 40)
-                     for s in ("0,00866", "0,01000"))
-    assert col["a_ref"] + ancho_aref < col["cd"]
-    ancho_cd = max(texto(lienzo, fuentes, s, 0, 0, 40)
-                   for s in ("1,932", "1,691", "1,687", "1,058"))
-    assert col["cd"] + ancho_cd < col["f"]
-    ancho_f = max(texto(lienzo, fuentes, s, 0, 0, 40)
-                  for s in ("1,16", "0,88", "0,64"))
-    assert col["f"] + ancho_f <= 1016
+    w_nombre = max(ancho_texto(fuentes, n, 36) for n in NOMBRES.values())
+    assert col["nombre"] + w_nombre < col["a_ref"]
+    w_aref = max(ancho_texto(fuentes, s, 34) for s in ("0,00866", "0,01000"))
+    assert col["a_ref"] + w_aref < col["cd"]
+    w_cd = max(ancho_texto(fuentes, s, 34)
+               for s in ("1,932", "1,691", "1,687", "1,058"))
+    assert col["cd"] + w_cd < col["f"]
+    w_f = max(ancho_texto(fuentes, s, 34) for s in ("1,16", "0,88", "0,64"))
+    assert col["f"] + w_f <= 1016
+
+
+def _lienzo_y_datos():
+    """Inicializa pygame headless y prepara los datos reales de resultados/."""
+    import pygame
+
+    os.environ["SDL_VIDEODRIVER"] = "dummy"
+    pygame.font.init()
+    campos, lineas, fuerzas = cargar()
+    datos = preparar_datos(campos, lineas, fuerzas)
+    lienzo = pygame.Surface((ANCHO, ALTO))
+    fuentes = {}
+    cabecera_fija = crear_cabecera_fija(fuentes)
+    return lienzo, fuentes, cabecera_fija, datos
+
+
+def test_primer_fotograma_simulacion_en_movimiento():
+    """El fotograma 0 muestra la simulación activa en movimiento (sin portada)."""
+    import pygame
+
+    lienzo, fuentes, cabecera_fija, datos = _lienzo_y_datos()
+    dibujar_fotograma(lienzo, fuentes, cabecera_fija, datos, 0.0)
+    f0 = pygame.surfarray.array3d(lienzo).copy()
+    dibujar_fotograma(lienzo, fuentes, cabecera_fija, datos, 0.5)
+    f1 = pygame.surfarray.array3d(lienzo).copy()
+
+    # El centro de los paneles contiene los colores del campo CFD (no fondo carbón).
+    banda_paneles = f0[32:1048, 340:1650]
+    assert np.mean(banda_paneles.max(axis=2) > 80) > 0.70
+    # Las partículas de las líneas de corriente ya avanzan entre t=0 y t=0,5 s.
+    assert not np.array_equal(f0, f1)
+
+
+def test_tarjeta_final_solo_en_ultimos_3_segundos():
+    """La tarjeta final vino #80001E aparece solo en [42, 45) s."""
+    import pygame
+
+    lienzo, fuentes, cabecera_fija, datos = _lienzo_y_datos()
+    color_carbon = tuple(pygame.Color(CARBON)[:3])
+    color_vino = tuple(pygame.Color(VINO)[:3])
+
+    for instante in (0.0, 6.0, 14.0, 22.0, 30.0, 39.0, 41.9):
+        dibujar_fotograma(lienzo, fuentes, cabecera_fija, datos, instante)
+        assert lienzo.get_at((0, 0))[:3] == color_carbon
+
+    for instante in (42.0, 43.5, 44.9):
+        dibujar_fotograma(lienzo, fuentes, cabecera_fija, datos, instante)
+        assert lienzo.get_at((0, 0))[:3] == color_vino
