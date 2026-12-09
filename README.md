@@ -137,6 +137,5 @@ Tests: `/home/rixuko/venvs/reoxlab-render/bin/python -m pytest tests/ -q`
 
 ## Referencia
 
-Reel original: Cienciaenbites, facebook.com/reel/1700534908470345
 («¿Cuál frena más el aire?», 7 s, sin números). Nuestro vídeo da la
 respuesta con números propios, medidos con OpenFOAM.

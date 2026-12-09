@@ -69,5 +69,3 @@ Reox Lab — Ciencia y tecnología sin humo. @reoxlab
 
 - Simulación: OpenFOAM 13, solver incompressibleFluid, k-omega SST.
 - Música: «Heroic Age» de Kevin MacLeod (CC-BY 3.0).
-- Reel original (referencia): Cienciaenbites,
-  facebook.com/reel/1700534908470345.
