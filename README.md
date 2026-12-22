@@ -1,7 +1,7 @@
 # Triángulo-arrastre — Reox Lab
 
 El mismo triángulo equilátero en 4 orientaciones, simulado con
-OpenFOAM 13 en Magi. ¿Cuál frena más el aire? El vídeo muestra las
+OpenFOAM 13 en local. ¿Cuál frena más el aire? El vídeo muestra las
 cuatro a la vez, apiladas, con líneas de corriente sobre el campo de
 velocidad, y cierra con la respuesta medida: el ranking por fuerza de
 arrastre.
@@ -113,7 +113,7 @@ y de F documentada en `docs/modelo.md` §7 y en
 
 `out/triangulo-arrastre-9x16-v110.mp4` — 1080×1920, 30 fps, 45,0 s, con
 música («Heroic Age» de Kevin MacLeod, CC-BY 3.0, copia local en
-`assets/heroic-age.mp3`). Estructura según el esqueleto maestro (guía
+`assets/heroic-age.mp3`). Estructura según el formato de la serie (guía
 de marca §2.3): cabecera fija con `logo-v2.png` y pastilla «Simulado
 con OpenFOAM»; 0–3 s gancho animado desde el fotograma 0 («¿Cuál frena
 más el aire?»); 3–10 s referencia (`U = 10 m/s`, foco en la estela);
@@ -132,7 +132,7 @@ tabla medida; 42–45 s tarjeta final única en fondo vino (`#80001E`,
 ./Allrun punta-arriba 2   # una orientación, 2 procesos
 ```
 
-Tests: `/home/rixuko/venvs/reoxlab-render/bin/python -m pytest tests/ -q`
+Tests: `python3 -m pytest tests/ -q`
 (51 tests: geometría, malla, post-proceso y vídeo).
 
 ## Referencia
